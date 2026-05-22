@@ -65,15 +65,21 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
   };
 
   return (
-    <div className="glass overflow-hidden rounded-xl">
-      <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
+    <div className="glass relative overflow-hidden rounded-2xl">
+      <div className="pointer-events-none absolute -top-20 right-10 h-56 w-56 rounded-full bg-fuchsia-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl" />
+      <div className="relative flex items-center justify-between border-b border-border/40 px-6 py-5">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse-glow" />
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Monthly Tracker</p>
+          </div>
+          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight">
             <span className="neon-text">{info.monthName}</span>{" "}
-            <span className="text-muted-foreground">{info.year}</span>
+            <span className="text-muted-foreground/70">{info.year}</span>
           </h2>
-          <p className="text-xs text-muted-foreground">
-            {info.daysInMonth} days · click cells to cycle: done → partial → missed → empty
+          <p className="mt-1 text-xs text-muted-foreground">
+            {info.daysInMonth} days · click a cell to cycle <span className="text-emerald-300">done</span> → <span className="text-amber-300">partial</span> → <span className="text-rose-300">missed</span> → empty
           </p>
         </div>
         <div className="hidden gap-3 text-xs text-muted-foreground md:flex">
@@ -83,7 +89,7 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto scrollbar-thin">
+      <div className="relative overflow-x-auto scrollbar-thin">
         <table className="w-full border-separate border-spacing-0 text-xs">
           <thead>
             {/* Week header */}
