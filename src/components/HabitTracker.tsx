@@ -169,13 +169,13 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
                     <td
                       key={key}
                       className={cn(
-                        "grid-cell h-8 w-9 cursor-pointer p-0 text-center transition-colors",
+                        "grid-cell h-9 w-9 cursor-pointer p-0 text-center transition-all duration-200",
                         d.isWeekend && "bg-fuchsia-500/[0.04]",
                         d.isToday && "bg-primary/10",
                         state === 1 && "bg-emerald-500/15",
                         state === 2 && "bg-amber-500/15",
                         state === 3 && "bg-rose-500/15",
-                        "hover:bg-primary/20",
+                        "hover:bg-primary/25 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--neon)_60%,transparent)]",
                       )}
                       onClick={() => toggle(h.id, d.day)}
                     >
