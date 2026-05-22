@@ -21,8 +21,12 @@ function Index() {
   const [data, setData] = useState<MonthData>({ cells: {}, meta: {} });
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen overflow-hidden">
       <BackgroundPaths />
+      <div className="ambient-orb float-y" style={{ width: 420, height: 420, top: -80, left: -120, background: "radial-gradient(circle, color-mix(in oklab, var(--neon) 50%, transparent), transparent 70%)" }} />
+      <div className="ambient-orb float-y" style={{ width: 480, height: 480, bottom: -120, right: -140, animationDelay: "1.5s", background: "radial-gradient(circle, color-mix(in oklab, var(--neon-2) 45%, transparent), transparent 70%)" }} />
+
+
 
       <div className="relative z-10 mx-auto max-w-[1600px] px-4 py-6 md:px-8 md:py-10">
         <motion.header
