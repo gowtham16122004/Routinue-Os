@@ -103,14 +103,14 @@ export function StatsDashboard({ data }: Props) {
   }, [data, info.daysInMonth, today]);
 
   const cards = [
-    { icon: Target, label: "Month", value: stats.completionPct, suffix: "%", accent: "text-violet-300", glow: "from-violet-500/20", trend: stats.momentum },
-    { icon: TrendingUp, label: "Today", value: stats.todayPct, suffix: "%", accent: "text-cyan-300", glow: "from-cyan-500/20" },
-    { icon: Brain, label: "AI Learning", value: stats.aiHours, suffix: "h", accent: "text-fuchsia-300", glow: "from-fuchsia-500/20", decimals: 1 },
-    { icon: Code, label: "Coding", value: stats.codingHours, suffix: "h", accent: "text-emerald-300", glow: "from-emerald-500/20", decimals: 1 },
-    { icon: Dumbbell, label: "Workout", value: stats.workoutRun, suffix: "d", accent: "text-amber-300", glow: "from-amber-500/20" },
-    { icon: Flame, label: "Streak", value: stats.currentStreak, suffix: "d", accent: "text-orange-300", glow: "from-orange-500/20" },
-    { icon: Trophy, label: "Best", value: stats.bestStreak, suffix: "d", accent: "text-yellow-300", glow: "from-yellow-500/20" },
-    { icon: Sparkles, label: "Score", value: stats.productivityScore, suffix: "", accent: "text-pink-300", glow: "from-pink-500/20" },
+    { icon: Target, label: "Month", value: stats.completionPct, suffix: "%", accent: "text-primary", glow: "from-primary/15", trend: stats.momentum },
+    { icon: TrendingUp, label: "Today", value: stats.todayPct, suffix: "%", accent: "text-primary/90", glow: "from-primary/10" },
+    { icon: Brain, label: "AI Learning", value: stats.aiHours, suffix: "h", accent: "text-primary/90", glow: "from-primary/10", decimals: 1 },
+    { icon: Code, label: "Coding", value: stats.codingHours, suffix: "h", accent: "text-foreground/90", glow: "from-primary/5", decimals: 1 },
+    { icon: Dumbbell, label: "Workout", value: stats.workoutRun, suffix: "d", accent: "text-foreground/90", glow: "from-primary/5" },
+    { icon: Flame, label: "Streak", value: stats.currentStreak, suffix: "d", accent: "text-amber-300", glow: "from-amber-500/10" },
+    { icon: Trophy, label: "Best", value: stats.bestStreak, suffix: "d", accent: "text-foreground/90", glow: "from-primary/5" },
+    { icon: Sparkles, label: "Score", value: stats.productivityScore, suffix: "", accent: "text-primary", glow: "from-primary/15" },
   ];
 
   return (
@@ -166,7 +166,7 @@ export function StatsDashboard({ data }: Props) {
           transition={{ delay: 0.4 }}
           className="glass glass-hover relative overflow-hidden rounded-2xl p-5"
         >
-          <div className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-fuchsia-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative flex items-center gap-4">
             <CircularProgress value={stats.levelProgress} size={84} stroke={7}>
               <div className="text-center">
@@ -193,7 +193,7 @@ export function StatsDashboard({ data }: Props) {
           transition={{ delay: 0.45 }}
           className="glass glass-hover relative overflow-hidden rounded-2xl p-5"
         >
-          <div className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-cyan-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-primary/8 blur-3xl" />
           <div className="relative flex items-start justify-between">
             <div>
               <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Daily Momentum</p>
@@ -223,10 +223,10 @@ export function StatsDashboard({ data }: Props) {
           transition={{ delay: 0.5 }}
           className="glass glass-hover relative overflow-hidden rounded-2xl p-5"
         >
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-fuchsia-500/[0.07] via-transparent to-cyan-500/[0.07]" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-transparent to-primary/[0.02]" />
           <div className="relative flex items-center gap-2">
             <div className="grid h-7 w-7 place-items-center rounded-lg bg-white/[0.04] ring-1 ring-white/10 pulse-glow">
-              <Lightbulb className="h-3.5 w-3.5 text-fuchsia-300" />
+              <Lightbulb className="h-3.5 w-3.5 text-primary" />
             </div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">AI Insight</p>
           </div>
@@ -247,7 +247,7 @@ export function StatsDashboard({ data }: Props) {
         transition={{ delay: 0.55 }}
         className="glass relative overflow-hidden rounded-2xl p-5"
       >
-        <div className="pointer-events-none absolute -top-10 right-1/4 h-40 w-40 rounded-full bg-fuchsia-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-10 right-1/4 h-40 w-40 rounded-full bg-primary/8 blur-3xl" />
         <div className="relative mb-3 flex items-center justify-between">
           <div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Consistency Heatmap</p>
@@ -258,8 +258,8 @@ export function StatsDashboard({ data }: Props) {
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
             <span>less</span>
             <span className="h-2.5 w-2.5 rounded-sm bg-secondary" />
-            <span className="h-2.5 w-2.5 rounded-sm bg-fuchsia-500/30" />
-            <span className="h-2.5 w-2.5 rounded-sm bg-fuchsia-500/60" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-primary/30" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-primary/60" />
             <span className="h-2.5 w-2.5 rounded-sm bg-fuchsia-400" />
             <span>more</span>
           </div>
@@ -272,10 +272,10 @@ export function StatsDashboard({ data }: Props) {
               ratio === 0
                 ? "bg-secondary/70"
                 : ratio < 0.34
-                  ? "bg-fuchsia-500/35"
+                  ? "bg-primary/35"
                   : ratio < 0.67
-                    ? "bg-fuchsia-500/65"
-                    : "bg-fuchsia-400 neon-glow";
+                    ? "bg-primary/65"
+                    : "bg-primary accent-glow";
             return (
               <motion.div
                 key={d.day}

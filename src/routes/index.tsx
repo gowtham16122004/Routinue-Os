@@ -1,79 +1,89 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { BackgroundPaths } from "@/components/ui/background-paths";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { HabitTracker } from "@/components/HabitTracker";
 import { StatsDashboard } from "@/components/StatsDashboard";
+import { IntelligenceHero } from "@/components/IntelligenceHero";
+import { InsightsPanel } from "@/components/InsightsPanel";
+import { FloatingNav } from "@/components/FloatingNav";
+import { CommandPalette } from "@/components/CommandPalette";
 import type { MonthData } from "@/lib/habits";
-import { Activity } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Routine OS — Monthly Habit Tracker" },
-      { name: "description", content: "A premium tick-based monthly habit tracker that recycles automatically every month." },
+      { title: "Routine OS — Behavioral Operating System" },
+      { name: "description", content: "Mission control for human performance. AI-aware monthly habit and focus tracking." },
     ],
   }),
 });
 
 function Index() {
   const [data, setData] = useState<MonthData>({ cells: {}, meta: {} });
+  const [cmd, setCmd] = useState(false);
+  const [focus, setFocus] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmd(c => !c);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      <BackgroundPaths />
-      <div className="ambient-orb float-y" style={{ width: 420, height: 420, top: -80, left: -120, background: "radial-gradient(circle, color-mix(in oklab, var(--neon) 50%, transparent), transparent 70%)" }} />
-      <div className="ambient-orb float-y" style={{ width: 480, height: 480, bottom: -120, right: -140, animationDelay: "1.5s", background: "radial-gradient(circle, color-mix(in oklab, var(--neon-2) 45%, transparent), transparent 70%)" }} />
+      {/* Ambient atmosphere */}
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <div className="fog float-y" style={{ top: -120, left: "10%", width: 520, height: 520 }} />
+        <div className="fog float-y" style={{ bottom: -160, right: "10%", width: 600, height: 600, animationDelay: "2s" }} />
+        <div className="light-streak" style={{ top: "22%", left: "-10%", width: "120%", height: 1 }} />
+        <div className="light-streak" style={{ top: "68%", left: "-10%", width: "120%", height: 1, opacity: 0.3 }} />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,color-mix(in_oklab,var(--background)_70%,transparent)_100%)]" />
+      </div>
 
+      <div className="relative z-10 mx-auto max-w-[1600px] px-4 pt-4 pb-10 md:px-8">
+        <FloatingNav
+          onOpenCommand={() => setCmd(true)}
+          onToggleFocus={() => setFocus(f => !f)}
+          focusMode={focus}
+        />
 
-
-      <div className="relative z-10 mx-auto max-w-[1600px] px-4 py-6 md:px-8 md:py-10">
-        <motion.header
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 flex flex-wrap items-end justify-between gap-4"
-        >
-          <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-cyan-500 shadow-lg shadow-fuchsia-500/30">
-              <Activity className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-                Routine <span className="neon-text">OS</span>
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Your operating system for daily discipline. Auto-recycles every month.
-              </p>
-            </div>
-          </div>
-          <div className="glass rounded-full px-4 py-2 text-xs text-muted-foreground">
-            <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-            Locally synced · {new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
-          </div>
-        </motion.header>
-
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-6"
-        >
-          <StatsDashboard data={data} />
-        </motion.section>
+        <AnimatePresence>
+          {!focus && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.4 }}
+              className="space-y-5"
+            >
+              <IntelligenceHero data={data} />
+              <InsightsPanel data={data} />
+              <StatsDashboard data={data} />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+          layout
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className={focus ? "mt-2" : "mt-5"}
         >
           <HabitTracker onProgressChange={setData} />
         </motion.section>
 
-        <footer className="mt-8 text-center text-xs text-muted-foreground">
-          Tick the cells daily · cycle through done, partial, missed · build your streak.
+        <footer className="mt-10 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
+          <span className="h-1 w-1 rounded-full bg-primary/70" />
+          Press <kbd className="kbd">⌘</kbd><kbd className="kbd">K</kbd> to open the command bar
         </footer>
       </div>
+
+      <CommandPalette open={cmd} onClose={() => setCmd(false)} />
     </div>
   );
 }
