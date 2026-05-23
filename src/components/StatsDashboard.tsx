@@ -103,14 +103,14 @@ export function StatsDashboard({ data }: Props) {
   }, [data, info.daysInMonth, today]);
 
   const cards = [
-    { icon: Target, label: "Month", value: stats.completionPct, suffix: "%", accent: "text-violet-300", glow: "from-violet-500/20", trend: stats.momentum },
-    { icon: TrendingUp, label: "Today", value: stats.todayPct, suffix: "%", accent: "text-cyan-300", glow: "from-cyan-500/20" },
-    { icon: Brain, label: "AI Learning", value: stats.aiHours, suffix: "h", accent: "text-fuchsia-300", glow: "from-fuchsia-500/20", decimals: 1 },
-    { icon: Code, label: "Coding", value: stats.codingHours, suffix: "h", accent: "text-emerald-300", glow: "from-emerald-500/20", decimals: 1 },
-    { icon: Dumbbell, label: "Workout", value: stats.workoutRun, suffix: "d", accent: "text-amber-300", glow: "from-amber-500/20" },
-    { icon: Flame, label: "Streak", value: stats.currentStreak, suffix: "d", accent: "text-orange-300", glow: "from-orange-500/20" },
-    { icon: Trophy, label: "Best", value: stats.bestStreak, suffix: "d", accent: "text-yellow-300", glow: "from-yellow-500/20" },
-    { icon: Sparkles, label: "Score", value: stats.productivityScore, suffix: "", accent: "text-pink-300", glow: "from-pink-500/20" },
+    { icon: Target, label: "Month", value: stats.completionPct, suffix: "%", accent: "text-primary", glow: "from-primary/15", trend: stats.momentum },
+    { icon: TrendingUp, label: "Today", value: stats.todayPct, suffix: "%", accent: "text-primary/90", glow: "from-primary/10" },
+    { icon: Brain, label: "AI Learning", value: stats.aiHours, suffix: "h", accent: "text-primary/90", glow: "from-primary/10", decimals: 1 },
+    { icon: Code, label: "Coding", value: stats.codingHours, suffix: "h", accent: "text-foreground/90", glow: "from-primary/5", decimals: 1 },
+    { icon: Dumbbell, label: "Workout", value: stats.workoutRun, suffix: "d", accent: "text-foreground/90", glow: "from-primary/5" },
+    { icon: Flame, label: "Streak", value: stats.currentStreak, suffix: "d", accent: "text-amber-300", glow: "from-amber-500/10" },
+    { icon: Trophy, label: "Best", value: stats.bestStreak, suffix: "d", accent: "text-foreground/90", glow: "from-primary/5" },
+    { icon: Sparkles, label: "Score", value: stats.productivityScore, suffix: "", accent: "text-primary", glow: "from-primary/15" },
   ];
 
   return (
