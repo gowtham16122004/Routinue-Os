@@ -166,7 +166,7 @@ export function StatsDashboard({ data }: Props) {
           transition={{ delay: 0.4 }}
           className="glass glass-hover relative overflow-hidden rounded-2xl p-5"
         >
-          <div className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-fuchsia-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative flex items-center gap-4">
             <CircularProgress value={stats.levelProgress} size={84} stroke={7}>
               <div className="text-center">
@@ -193,7 +193,7 @@ export function StatsDashboard({ data }: Props) {
           transition={{ delay: 0.45 }}
           className="glass glass-hover relative overflow-hidden rounded-2xl p-5"
         >
-          <div className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-cyan-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-primary/8 blur-3xl" />
           <div className="relative flex items-start justify-between">
             <div>
               <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Daily Momentum</p>
@@ -223,10 +223,10 @@ export function StatsDashboard({ data }: Props) {
           transition={{ delay: 0.5 }}
           className="glass glass-hover relative overflow-hidden rounded-2xl p-5"
         >
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-fuchsia-500/[0.07] via-transparent to-cyan-500/[0.07]" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-transparent to-primary/[0.02]" />
           <div className="relative flex items-center gap-2">
             <div className="grid h-7 w-7 place-items-center rounded-lg bg-white/[0.04] ring-1 ring-white/10 pulse-glow">
-              <Lightbulb className="h-3.5 w-3.5 text-fuchsia-300" />
+              <Lightbulb className="h-3.5 w-3.5 text-primary" />
             </div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">AI Insight</p>
           </div>
@@ -247,7 +247,7 @@ export function StatsDashboard({ data }: Props) {
         transition={{ delay: 0.55 }}
         className="glass relative overflow-hidden rounded-2xl p-5"
       >
-        <div className="pointer-events-none absolute -top-10 right-1/4 h-40 w-40 rounded-full bg-fuchsia-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-10 right-1/4 h-40 w-40 rounded-full bg-primary/8 blur-3xl" />
         <div className="relative mb-3 flex items-center justify-between">
           <div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Consistency Heatmap</p>
@@ -258,8 +258,8 @@ export function StatsDashboard({ data }: Props) {
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
             <span>less</span>
             <span className="h-2.5 w-2.5 rounded-sm bg-secondary" />
-            <span className="h-2.5 w-2.5 rounded-sm bg-fuchsia-500/30" />
-            <span className="h-2.5 w-2.5 rounded-sm bg-fuchsia-500/60" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-primary/30" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-primary/60" />
             <span className="h-2.5 w-2.5 rounded-sm bg-fuchsia-400" />
             <span>more</span>
           </div>
@@ -272,10 +272,10 @@ export function StatsDashboard({ data }: Props) {
               ratio === 0
                 ? "bg-secondary/70"
                 : ratio < 0.34
-                  ? "bg-fuchsia-500/35"
+                  ? "bg-primary/35"
                   : ratio < 0.67
-                    ? "bg-fuchsia-500/65"
-                    : "bg-fuchsia-400 neon-glow";
+                    ? "bg-primary/65"
+                    : "bg-primary accent-glow";
             return (
               <motion.div
                 key={d.day}
