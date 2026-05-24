@@ -1,39 +1,52 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Brain, Sun, Sparkles, Timer, CalendarDays, BarChart3, TrendingUp, ShieldAlert, Focus, GitBranch, ListChecks, FileText, Zap, BookOpen, Heart, Moon, BatteryCharging, Wand2 } from "lucide-react";
+import { useEffect } from "react";
+import { OSProvider, useOS } from "@/lib/os-store";
+import { Sidebar } from "@/components/shell/Sidebar";
+import { HeaderBar } from "@/components/shell/HeaderBar";
+import { ContextPanel } from "@/components/shell/ContextPanel";
+import { FocusMode } from "@/components/shell/FocusMode";
+import { CommandPalette } from "@/components/CommandPalette";
 import { HabitTracker } from "@/components/HabitTracker";
 import { StatsDashboard } from "@/components/StatsDashboard";
 import { IntelligenceHero } from "@/components/IntelligenceHero";
 import { InsightsPanel } from "@/components/InsightsPanel";
-import { FloatingNav } from "@/components/FloatingNav";
-import { CommandPalette } from "@/components/CommandPalette";
-import type { MonthData } from "@/lib/habits";
+import { DailyOSView } from "@/components/views/DailyOSView";
+import { SettingsView } from "@/components/views/SettingsView";
+import { JournalView } from "@/components/views/JournalView";
+import { PlaceholderView } from "@/components/views/PlaceholderView";
 
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: Page,
   head: () => ({
     meta: [
       { title: "Routine OS — Behavioral Operating System" },
-      { name: "description", content: "Mission control for human performance. AI-aware monthly habit and focus tracking." },
+      { name: "description", content: "An AI-powered personal operating system for elite performance." },
     ],
   }),
 });
 
-function Index() {
-  const [data, setData] = useState<MonthData>({ cells: {}, meta: {} });
-  const [cmd, setCmd] = useState(false);
-  const [focus, setFocus] = useState(false);
+function Page() {
+  return (
+    <OSProvider>
+      <Shell />
+    </OSProvider>
+  );
+}
 
+function Shell() {
+  const { setCmdOpen, focusMode } = useOS();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCmd(c => !c);
+        setCmdOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [setCmdOpen]);
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -46,44 +59,81 @@ function Index() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,color-mix(in_oklab,var(--background)_70%,transparent)_100%)]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1600px] px-4 pt-4 pb-10 md:px-8">
-        <FloatingNav
-          onOpenCommand={() => setCmd(true)}
-          onToggleFocus={() => setFocus(f => !f)}
-          focusMode={focus}
-        />
-
-        <AnimatePresence>
-          {!focus && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.4 }}
-              className="space-y-5"
-            >
-              <IntelligenceHero data={data} />
-              <InsightsPanel data={data} />
-              <StatsDashboard data={data} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <motion.section
-          layout
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className={focus ? "mt-2" : "mt-5"}
-        >
-          <HabitTracker onProgressChange={setData} />
-        </motion.section>
-
-        <footer className="mt-10 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
-          <span className="h-1 w-1 rounded-full bg-primary/70" />
-          Press <kbd className="kbd">⌘</kbd><kbd className="kbd">K</kbd> to open the command bar
-        </footer>
+      <div className={`flex min-h-screen transition-[filter] duration-500 ${focusMode ? "[&_aside]:opacity-30" : ""}`}>
+        <Sidebar />
+        <main className="flex-1 min-w-0 flex flex-col">
+          <HeaderBar />
+          <div className="flex-1 px-4 pb-10 md:px-6">
+            <ViewRouter />
+          </div>
+        </main>
+        <ContextPanel />
       </div>
 
-      <CommandPalette open={cmd} onClose={() => setCmd(false)} />
+      <CommandPalette />
+      <FocusMode />
     </div>
   );
+}
+
+function ViewRouter() {
+  const { view } = useOS();
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div key={view}
+        initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+        {renderView(view)}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function renderView(view: string) {
+  switch (view) {
+    case "dashboard":
+      return (
+        <div className="space-y-5">
+          <IntelligenceHero />
+          <InsightsPanel />
+          <StatsDashboard />
+          <HabitTracker />
+        </div>
+      );
+    case "daily": return <DailyOSView />;
+    case "calendar":
+    case "analytics":
+      return (
+        <div className="space-y-5">
+          <StatsDashboard />
+          <HabitTracker />
+        </div>
+      );
+    case "ai-coach":
+      return (
+        <div className="space-y-5">
+          <IntelligenceHero />
+          <InsightsPanel />
+        </div>
+      );
+    case "deep-work":
+      return <PlaceholderView icon={Timer} subtitle="Systems" title="Deep Work" body="Start a focus session from the right panel or press ⌘K → 'Toggle Focus Mode'. Sessions are logged into your behavioral memory." />;
+    case "intelligence": return <PlaceholderView icon={Brain} subtitle="Intelligence" title="Behavioral Intelligence" body="The AI surfaces correlations between sleep, fitness, and cognitive output. Patterns appear here as your data accumulates." />;
+    case "momentum": return <PlaceholderView icon={TrendingUp} subtitle="Intelligence" title="Momentum Engine" body="Tracks week-over-week trajectory and predicts the next 7-day momentum band." />;
+    case "burnout": return <PlaceholderView icon={ShieldAlert} subtitle="Intelligence" title="Burnout Radar" body="Detects elevated cognitive load and recommends recovery windows before performance dips." />;
+    case "focus-analytics": return <PlaceholderView icon={Focus} subtitle="Intelligence" title="Focus Analytics" body="Breaks down deep-work hours by block, time-of-day, and quality." />;
+    case "evolution": return <PlaceholderView icon={GitBranch} subtitle="Intelligence" title="Performance Evolution" body="Long-range timeline of your behavioral patterns and identity shifts." />;
+    case "routines": return <SettingsView />;
+    case "templates": return <PlaceholderView icon={FileText} subtitle="Systems" title="Templates" body="Save weekday, weekend, and seasonal routine presets — swap them with one click." />;
+    case "automations": return <PlaceholderView icon={Zap} subtitle="Systems" title="Automations" body="Trigger behaviors automatically: 'If workout missed twice → suggest recovery day.'" />;
+    case "focus-modes": return <PlaceholderView icon={Focus} subtitle="Systems" title="Focus Modes" body="Switch between Operator, Deep, and Recovery from the header — each mode tunes UI density and AI sensitivity." />;
+    case "suggestions": return <PlaceholderView icon={Wand2} subtitle="Systems" title="AI Suggestions" body="Daily AI-generated routine optimizations based on your last 30 days of data." />;
+    case "journal": return <JournalView />;
+    case "reflections": return <PlaceholderView icon={Heart} subtitle="Personal" title="Reflections" body="Weekly AI-generated reflection summaries from your daily journal entries." />;
+    case "mood": return <PlaceholderView icon={Heart} subtitle="Personal" title="Mood Tracking" body="Tap the mood row in the matrix to log a state. Trends surface here." />;
+    case "sleep": return <PlaceholderView icon={Moon} subtitle="Personal" title="Sleep Tracking" body="Log sleep windows to correlate rest with next-day cognitive output." />;
+    case "energy": return <PlaceholderView icon={BatteryCharging} subtitle="Personal" title="Energy Analysis" body="A circadian heatmap of when you operate at peak vs depleted." />;
+    case "settings": return <SettingsView />;
+    default: return null;
+  }
 }
