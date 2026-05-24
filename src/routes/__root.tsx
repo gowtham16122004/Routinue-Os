@@ -67,6 +67,23 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+function PendingComponent() {
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/95 backdrop-blur-md">
+      {/* Top glowing progress line */}
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent animate-pulse" />
+      
+      {/* Centered breathing progress indicator */}
+      <div className="relative flex flex-col items-center gap-4">
+        <div className="relative h-12 w-12 rounded-full border-[3px] border-primary/20 border-t-primary animate-spin" />
+        <div className="font-display text-[13px] font-semibold tracking-wider text-muted-foreground uppercase animate-pulse">
+          Syncing Routine OS...
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -94,6 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   shellComponent: RootShell,
   component: RootComponent,
+  pendingComponent: PendingComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });

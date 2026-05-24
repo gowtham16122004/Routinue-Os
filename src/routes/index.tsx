@@ -16,6 +16,8 @@ import { DailyOSView } from "@/components/views/DailyOSView";
 import { SettingsView } from "@/components/views/SettingsView";
 import { JournalView } from "@/components/views/JournalView";
 import { PlaceholderView } from "@/components/views/PlaceholderView";
+import { IntelligenceView } from "@/components/views/IntelligenceView";
+import { RecoveryMode } from "@/components/shell/RecoveryMode";
 
 export const Route = createFileRoute("/")({
   component: Page,
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-function Page() {
+export function Page() {
   return (
     <OSProvider>
       <Shell />
@@ -36,7 +38,14 @@ function Page() {
 }
 
 function Shell() {
-  const { setCmdOpen, focusMode } = useOS();
+  const { setCmdOpen, focusMode, mode } = useOS();
+
+  useEffect(() => {
+    const el = document.documentElement;
+    el.classList.remove("mode-operator", "mode-deep", "mode-recovery");
+    el.classList.add(`mode-${mode}`);
+  }, [mode]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -59,7 +68,7 @@ function Shell() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,color-mix(in_oklab,var(--background)_70%,transparent)_100%)]" />
       </div>
 
-      <div className={`flex min-h-screen transition-[filter] duration-500 ${focusMode ? "[&_aside]:opacity-30" : ""}`}>
+      <div className={`flex min-h-screen transition-all duration-700 ${focusMode ? "opacity-0 pointer-events-none scale-[0.98]" : "opacity-100 scale-100"}`} style={{ transformOrigin: "center", transitionTimingFunction: "cubic-bezier(0.22,1,0.36,1)" }}>
         <Sidebar />
         <main className="flex-1 min-w-0 flex flex-col">
           <HeaderBar />
@@ -72,6 +81,7 @@ function Shell() {
 
       <CommandPalette />
       <FocusMode />
+      <RecoveryMode />
     </div>
   );
 }
@@ -118,7 +128,7 @@ function renderView(view: string) {
       );
     case "deep-work":
       return <PlaceholderView icon={Timer} subtitle="Systems" title="Deep Work" body="Start a focus session from the right panel or press ⌘K → 'Toggle Focus Mode'. Sessions are logged into your behavioral memory." />;
-    case "intelligence": return <PlaceholderView icon={Brain} subtitle="Intelligence" title="Behavioral Intelligence" body="The AI surfaces correlations between sleep, fitness, and cognitive output. Patterns appear here as your data accumulates." />;
+    case "intelligence": return <IntelligenceView />;
     case "momentum": return <PlaceholderView icon={TrendingUp} subtitle="Intelligence" title="Momentum Engine" body="Tracks week-over-week trajectory and predicts the next 7-day momentum band." />;
     case "burnout": return <PlaceholderView icon={ShieldAlert} subtitle="Intelligence" title="Burnout Radar" body="Detects elevated cognitive load and recommends recovery windows before performance dips." />;
     case "focus-analytics": return <PlaceholderView icon={Focus} subtitle="Intelligence" title="Focus Analytics" body="Breaks down deep-work hours by block, time-of-day, and quality." />;

@@ -100,11 +100,13 @@ export function CircularProgress({
   value,
   size = 72,
   stroke = 6,
+  strokeColor,
   children,
 }: {
   value: number;
   size?: number;
   stroke?: number;
+  strokeColor?: string;
   children?: React.ReactNode;
 }) {
   const r = (size - stroke) / 2;
@@ -116,8 +118,8 @@ export function CircularProgress({
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={gradId} x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--neon)" />
-            <stop offset="100%" stopColor="var(--neon-2)" />
+            <stop offset="0%" stopColor={strokeColor || "var(--neon)"} />
+            <stop offset="100%" stopColor={strokeColor || "var(--neon-2)"} />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} stroke="color-mix(in oklab, var(--border) 60%, transparent)" strokeWidth={stroke} fill="none" />
@@ -125,7 +127,7 @@ export function CircularProgress({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={`url(#${gradId})`}
+          stroke={strokeColor ? strokeColor : `url(#${gradId})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -133,7 +135,7 @@ export function CircularProgress({
           initial={{ strokeDashoffset: c }}
           animate={{ strokeDashoffset: offset }}
           transition={{ duration: 1.2, ease: "easeOut" }}
-          style={{ filter: "drop-shadow(0 0 6px color-mix(in oklab, var(--neon) 60%, transparent))" }}
+          style={{ filter: `drop-shadow(0 0 6px ${strokeColor || "color-mix(in oklab, var(--neon) 60%, transparent)"})` }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>

@@ -26,7 +26,7 @@ function CellIcon({ state }: { state: CellState }) {
 }
 
 export function HabitTracker() {
-  const { habits, data, setData } = useOS();
+  const { habits, data, setData, mode } = useOS();
   const info = getMonthInfo();
   const [hover, setHover] = useState<{ habitId: string; day: number; x: number; y: number } | null>(null);
   const [ripple, setRipple] = useState<{ key: string; id: number } | null>(null);
@@ -53,8 +53,13 @@ export function HabitTracker() {
   const hoveredState = hover ? (data.cells[`${hover.habitId}:${hover.day}`] ?? 0) : 0;
   const hoveredMood = hover ? data.meta[hover.day]?.mood : null;
 
+  // Compute Tooltip values
+  const tooltipStats = hoveredHabit && hoveredDay
+    ? getTooltipInsights(hoveredHabit.id, hoveredDay.day, hoveredState, hoveredMood ?? null, hoveredDay.isWeekend, hoveredHabit.label)
+    : null;
+
   return (
-    <div className="glass relative overflow-hidden rounded-2xl">
+    <div className="glass relative overflow-hidden rounded-2xl border border-border/40">
       <div className="fog" style={{ top: -100, right: -80, width: 320, height: 320 }} />
       <div className="fog" style={{ bottom: -120, left: -80, width: 320, height: 320 }} />
 
@@ -83,28 +88,28 @@ export function HabitTracker() {
         <table className="w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr>
-              <th className="sticky left-0 z-30 w-[240px] bg-card/95 px-3 py-2 text-left text-[10px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">Routine</th>
+              <th className="sticky left-0 z-30 w-[240px] bg-card/95 px-3 py-2 text-left text-[10px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur border-b border-border/40">Routine</th>
               {info.weekGroups.map((w) => (
                 <th key={w.week} colSpan={w.end - w.start + 1}
-                  className="border-l border-border/40 bg-white/[0.02] px-2 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                  className="border-l border-b border-border/40 bg-white/[0.02] px-2 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                   Week {w.week}
                 </th>
               ))}
             </tr>
             <tr>
-              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur">Day</th>
+              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur border-b border-border/40">Day</th>
               {info.days.map((d) => (
                 <th key={`wd-${d.day}`}
-                  className={cn("grid-cell w-9 px-0 py-1 text-center text-[10px] font-medium uppercase",
+                  className={cn("grid-cell w-9 px-0 py-1 text-center text-[10px] font-medium uppercase border-b border-border/40",
                     d.isWeekend ? "text-primary/70" : "text-muted-foreground/80",
                     d.isToday && "bg-primary/15 text-foreground")}>{d.weekday.charAt(0)}</th>
               ))}
             </tr>
             <tr>
-              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur">Date</th>
+              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur border-b border-border/40">Date</th>
               {info.days.map((d) => (
                 <th key={`dt-${d.day}`}
-                  className={cn("grid-cell w-9 px-0 py-1 text-center text-[11px] font-mono font-semibold",
+                  className={cn("grid-cell w-9 px-0 py-1 text-center text-[11px] font-mono font-semibold border-b border-border/40",
                     d.isToday ? "bg-primary text-primary-foreground accent-glow" : "bg-card/50 text-foreground/80")}>{d.day}</th>
               ))}
             </tr>
@@ -122,14 +127,31 @@ export function HabitTracker() {
                 {info.days.map((d) => {
                   const key = `${h.id}:${d.day}`;
                   const state = data.cells[key] ?? 0;
+                  
+                  // Streak calculation
+                  const hasLeftDone = d.day > 1 && (data.cells[`${h.id}:${d.day - 1}`] === 1);
+                  const hasRightDone = d.day < info.daysInMonth && (data.cells[`${h.id}:${d.day + 1}`] === 1);
+
+                  // Dynamic heat intensity & glows depending on mode
+                  let activeClass = "";
+                  if (state === 1) {
+                    activeClass = mode === "operator" 
+                      ? "bg-emerald-500/18 shadow-[inset_0_0_8px_color-mix(in_oklab,var(--primary)_15%,transparent)]"
+                      : mode === "recovery"
+                      ? "bg-amber-500/18"
+                      : "bg-emerald-500/12";
+                  } else if (state === 2) {
+                    activeClass = "bg-amber-500/12";
+                  } else if (state === 3) {
+                    activeClass = "bg-rose-500/12";
+                  }
+
                   return (
                     <td key={key}
                       className={cn("grid-cell relative h-9 w-9 cursor-pointer p-0 text-center transition-all duration-300",
                         d.isWeekend && "bg-primary/[0.025]",
                         d.isToday && "bg-primary/[0.08]",
-                        state === 1 && "bg-emerald-500/12",
-                        state === 2 && "bg-amber-500/12",
-                        state === 3 && "bg-rose-500/12",
+                        activeClass,
                         "hover:bg-primary/20 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_55%,transparent)]")}
                       onClick={() => toggle(h.id, d.day)}
                       onMouseEnter={(e) => {
@@ -137,7 +159,12 @@ export function HabitTracker() {
                         setHover({ habitId: h.id, day: d.day, x: r.left + r.width/2, y: r.top });
                       }}
                       onMouseLeave={() => setHover(null)}>
-                      <div className="relative flex h-full w-full items-center justify-center">
+                      
+                      {/* Streak connector paths overlay */}
+                      {state === 1 && hasLeftDone && <div className="streak-connector-left" />}
+                      {state === 1 && hasRightDone && <div className="streak-connector-right" />}
+
+                      <div className="relative flex h-full w-full items-center justify-center z-10">
                         <AnimatePresence mode="wait">
                           <CellIcon key={state} state={state} />
                         </AnimatePresence>
@@ -146,7 +173,7 @@ export function HabitTracker() {
                             initial={{ scale: 0, opacity: 0.6 }} animate={{ scale: 3, opacity: 0 }}
                             transition={{ duration: 0.7, ease: "easeOut" }}
                             onAnimationComplete={() => setRipple(null)}
-                            className="pointer-events-none absolute inset-0 rounded-full bg-primary/40" />
+                            className="pointer-events-none absolute inset-0 rounded-full bg-primary/45" />
                         )}
                       </div>
                     </td>
@@ -159,7 +186,7 @@ export function HabitTracker() {
               {info.days.map((d) => {
                 const mood = data.meta[d.day]?.mood ?? null;
                 return (
-                  <td key={`m-${d.day}`} className="grid-cell h-8 w-9 p-0">
+                  <td key={`m-${d.day}`} className="grid-cell h-8 w-9 p-0 border-t border-border/40">
                     <button type="button"
                       onClick={() => {
                         const next: Mood = mood === "great" ? "ok" : mood === "ok" ? "low" : mood === "low" ? null : "great";
@@ -179,28 +206,35 @@ export function HabitTracker() {
         </table>
       </div>
 
+      {/* Glassmorphic Hover Intelligence Tooltip */}
       <AnimatePresence>
-        {hover && hoveredHabit && hoveredDay && (
+        {hover && hoveredHabit && hoveredDay && tooltipStats && (
           <motion.div
             initial={{ opacity: 0, y: 4, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.96 }}
             transition={{ duration: 0.16 }}
             style={{ position: "fixed", left: hover.x, top: hover.y - 12, transform: "translate(-50%, -100%)" }}
-            className="pointer-events-none z-50 w-[220px] rounded-xl glass-strong p-3 ring-soft">
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-              <span>{hoveredDay.weekdayLong}, day {hoveredDay.day}</span>
-              <span className="flex items-center gap-1"><Sparkles className="h-2.5 w-2.5 text-primary" /> AI</span>
+            className="pointer-events-none z-50 w-[240px] rounded-xl glass-strong p-3.5 border border-primary/20 ring-soft">
+            <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+              <span>{hoveredDay.weekdayLong}, Day {hoveredDay.day}</span>
+              <span className="flex items-center gap-1 text-primary font-bold"><Sparkles className="h-2.5 w-2.5" /> AI Insight</span>
             </div>
-            <div className="mt-1.5 text-[13px] font-medium text-foreground">{hoveredHabit.label}</div>
-            <div className="text-[10px] font-mono text-muted-foreground">{hoveredHabit.time}</div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2 text-[10px]">
+            
+            <div className="mt-2 text-[13px] font-semibold text-foreground leading-tight">{hoveredHabit.label}</div>
+            <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{hoveredHabit.time}</div>
+            
+            <div className="mt-3 grid grid-cols-2 gap-2 text-[9px]">
               <Stat label="Status" value={["empty","done","partial","missed"][hoveredState]} />
-              <Stat label="Mood" value={hoveredMood ?? "—"} />
-              <Stat label="Focus" value={hoveredState === 1 ? "High" : hoveredState === 2 ? "Mixed" : "—"} />
-              <Stat label="Energy" value={hoveredDay.isWeekend ? "Recovery" : "Active"} />
+              <Stat label="Mood State" value={hoveredMood ? `${hoveredMood} (${tooltipStats.moodDesc})` : "—"} />
+              <Stat label="Energy battery" value={tooltipStats.energyDesc} />
+              <Stat label="Consistency" value={tooltipStats.prodSummary} />
             </div>
-            <p className="mt-2.5 text-[11px] leading-snug text-muted-foreground">{insightFor(hoveredState)}</p>
+
+            <div className="mt-3 rounded-lg bg-white/[0.02] border border-border/30 p-2 text-[10px] text-muted-foreground leading-relaxed">
+              <span className="font-semibold text-primary block uppercase tracking-wider text-[8px] mb-0.5">AI Suggestion</span>
+              {tooltipStats.aiNote}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -210,18 +244,38 @@ export function HabitTracker() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md bg-white/[0.03] px-2 py-1.5 ring-1 ring-border/40">
-      <div className="text-muted-foreground/80 uppercase tracking-wider text-[9px]">{label}</div>
-      <div className="mt-0.5 font-medium text-foreground/90 capitalize">{value}</div>
+    <div className="rounded-md bg-white/[0.02] border border-border/30 px-2 py-1">
+      <div className="text-muted-foreground/70 uppercase tracking-wider text-[8px]">{label}</div>
+      <div className="mt-0.5 font-medium text-foreground/90 capitalize leading-snug truncate">{value}</div>
     </div>
   );
 }
 
-function insightFor(state: number): string {
-  if (state === 0) return "Untouched. Tap to log — small actions compound.";
-  if (state === 1) return "Completed. This block correlates with stronger evening focus.";
-  if (state === 2) return "Partial credit logged. Still moves the streak forward.";
-  return "Missed. Trace the trigger — was sleep or schedule the cause?";
+function getTooltipInsights(hId: string, day: number, state: number, mood: Mood, isWeekend: boolean, habitLabel: string): {
+  moodDesc: string;
+  energyDesc: string;
+  aiNote: string;
+  prodSummary: string;
+} {
+  let moodDesc = "Steady";
+  if (mood === "great") moodDesc = "Flow state";
+  else if (mood === "ok") moodDesc = "Balanced";
+  else if (mood === "low") moodDesc = "Fatigue alert";
+
+  let energyDesc = isWeekend ? "Recharging (45%)" : "Steady (85%)";
+  if (state === 1) energyDesc = isWeekend ? "Restored (90%)" : "Peak (95%)";
+  else if (state === 3) energyDesc = "Depleted (25%)";
+
+  let aiNote = "Stacking this routine with a morning planning session preserves momentum.";
+  if (state === 1) aiNote = `Excellent execution. This ${habitLabel} block is correlated with positive evening focus.`;
+  else if (state === 2) aiNote = "Partial completion logged. Willpower friction detected; consider shortening this block.";
+  else if (state === 3) aiNote = "Burnout indicator. Shift to Recovery mode if fatigue persists.";
+
+  let prodSummary = "Stable";
+  if (state === 1) prodSummary = "Streak active";
+  else if (state === 3) prodSummary = "Willpower gap";
+
+  return { moodDesc, energyDesc, aiNote, prodSummary };
 }
 
 function Legend({ color, label }: { color: string; label: string }) {

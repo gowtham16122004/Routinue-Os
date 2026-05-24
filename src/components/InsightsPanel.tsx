@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
-import { Brain, TrendingUp, AlertTriangle, Target, Clock, Lightbulb } from "lucide-react";
+import { Brain, TrendingUp, AlertTriangle, Target, Clock, Lightbulb, Flame, Heart, Zap, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import { getMonthInfo } from "@/lib/habits";
 import { useOS } from "@/lib/os-store";
 
 export function InsightsPanel() {
-  const { habits, data } = useOS();
+  const { habits, data, aiInsights } = useOS();
   const info = useMemo(() => getMonthInfo(), []);
   const today = new Date().getDate();
 
@@ -29,7 +29,7 @@ export function InsightsPanel() {
     const morningCount = morningId ? perDay.slice(1, today+1).filter((_,i)=>data.cells[`${morningId}:${i+1}`]===1).length : 0;
     const morningPct = Math.round((morningCount / Math.max(1, today)) * 100);
 
-    return [
+    const list = [
       { icon: Clock, tone: "primary" as const, title: "Peak performance window",
         body: `Your morning anchor completes ${morningPct}% of the time. Schedule your hardest work here.` },
       { icon: Target, tone: "primary" as const, title: "Strongest pattern",
@@ -39,12 +39,38 @@ export function InsightsPanel() {
         body: lowCycle
           ? "Three of the last five days dipped below 40%. Protect sleep, drop one optional block tomorrow."
           : `${worst?.label ?? "Weakest block"} is below average. Move it earlier in the day before willpower decays.` },
-      { icon: TrendingUp, tone: "good" as const, title: "Behavioral correlation",
-        body: "Active-fitness days correlate with stronger evening focus. Stack workout before cognitive work." },
-      { icon: Lightbulb, tone: "primary" as const, title: "Optimization suggestion",
-        body: "Pair your weakest habit with a strong anchor — paired execution increases retention by ~18%." },
     ];
-  }, [data, habits, info.daysInMonth, today]);
+
+    // Merge in any deep AI correlations from session history
+    const filteredAi = aiInsights.filter(insight => insight.id !== "onboarding");
+    if (filteredAi.length > 0) {
+      filteredAi.forEach(ai => {
+        let icon = Sparkles;
+        let tone: "good" | "warn" | "primary" | "muted" = "primary";
+        if (ai.category === "burnout") { icon = AlertTriangle; tone = "warn"; }
+        if (ai.category === "recovery") { icon = Heart; tone = "good"; }
+        if (ai.category === "momentum") { icon = Flame; tone = "good"; }
+        if (ai.category === "timing") { icon = Clock; tone = "primary"; }
+
+        list.push({
+          icon,
+          tone,
+          title: `AI Correlation · ${ai.category}`,
+          body: ai.message
+        });
+      });
+    } else {
+      // Fallback standard correlations if no session data yet
+      list.push(
+        { icon: TrendingUp, tone: "good" as const, title: "Behavioral correlation",
+          body: "Active-fitness days correlate with stronger evening focus. Stack workout before cognitive work." },
+        { icon: Lightbulb, tone: "primary" as const, title: "Optimization suggestion",
+          body: "Pair your weakest habit with a strong anchor — paired execution increases retention by ~18%." }
+      );
+    }
+
+    return list.slice(0, 6); // Limit to maximum 6 insights
+  }, [data, habits, info.daysInMonth, today, aiInsights]);
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
@@ -79,7 +105,7 @@ export function InsightsPanel() {
                 "bg-primary/10 ring-primary/30 text-primary"}`}>
                 <it.icon className="h-3.5 w-3.5" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-[12.5px] font-medium leading-tight text-foreground">{it.title}</p>
                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">{it.body}</p>
               </div>

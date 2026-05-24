@@ -1,0 +1,156 @@
+﻿<USER_REQUEST>
+IMPORTANT:
+Keep the current Deep Focus Mode structure and visual identity.
+DO NOT redesign everything again.
+
+The current direction is finally strong:
+- immersive
+- cinematic
+- premium
+- emotionally atmospheric
+
+Now the goal is:
+transform this from â€œbeautiful interfaceâ€
+into:
+a world-class AI cognitive operating system with emotional intelligence.
+
+This next phase is NOT about adding random UI.
+It is about:
+- emotional connection
+- behavioral intelligence
+- psychological retention
+- adaptive AI systems
+- premium interaction quality
+
+The experience should feel:
+alive, personal, intelligent, and deeply immersive.
+
+====================================================
+MAIN GOAL
+====================================================
+
+Deep Mode should feel like:
+an emotionally aware cognitive environment that evolves with the user.
+
+NOT:
+a static timer page.
+
+The AI should feel:
+like a calm performance companion that understands the user over time.
+
+====================================================
+1. ADD AI MEMORY SYSTEM
+====================================================
+
+The AI should remember:
+- best focus windows
+- strongest habits
+- common distractions
+- recovery patterns
+- emotional cycles
+- deep work history
+- session consistency
+- momentum trends
+
+The system should gradually learn the user.
+
+====================================================
+EXAMPLE AI INSIGHTS
+====================================================
+
+â€œYou focus 32% better after workout sessions.â€
+â€œYour strongest deep work occurs between 7â€“10 AM.â€
+â€œRecovery days improve consistency.â€
+â€œYou lose focus faster after 8 PM.â€
+
+====================================================
+
+These insights should feel:
+personal, intelligent, and adaptive.
+
+====================================================
+2. ADD SESSION MEMORY & CONTINUITY
+====================================================
+
+Sessions should feel connected over time.
+
+Currently:
+sessions feel isolated.
+
+Add:
+================================================
+<truncated 5674 bytes>
+ipline.
+
+Add:
+- subtle completion pulses
+- cinematic success lighting
+- calming transitions
+- environmental atmosphere changes
+- emotional reinforcement moments
+
+The experience should feel:
+deeply human and immersive.
+
+====================================================
+13. ENGINEERING REQUIREMENTS
+====================================================
+
+IMPORTANT:
+Everything must be:
+- real
+- functional
+- state-driven
+- persistent
+- production-quality
+
+Use:
+- proper state management
+- persistent session storage
+- AI memory systems
+- adaptive rendering
+- smooth animations
+- optimized performance
+
+DO NOT create:
+fake AI behavior or static cinematic UI.
+
+====================================================
+FINAL EXPERIENCE GOAL
+====================================================
+
+This should NOT feel like:
+- a habit tracker
+- a timer app
+- a productivity dashboard
+
+It SHOULD feel like:
+- a cognitive operating system
+- AI-powered mental performance software
+- emotionally intelligent productivity technology
+- a premium futuristic focus environment
+
+The user should emotionally feel:
+focused,
+understood,
+protected,
+immersed,
+evolving,
+and mentally elevated.
+
+This should feel like:
+a $100 million product designed by elite product teams.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-05-24T14:20:04+05:30.
+
+The user's current state is as follows:
+Active Document: c:\Users\gowtham\Downloads\DAily Tracker\ticktock-prime\src\server.ts (LANGUAGE_TYPESCRIPT)
+Cursor is on line: 1
+Other open documents:
+- c:\Users\gowtham\Downloads\DAily Tracker\ticktock-prime\src\server.ts (LANGUAGE_TYPESCRIPT)
+- c:\Users\gowtham\Downloads\DAily Tracker\ticktock-prime\src\styles.css (LANGUAGE_CSS)
+</ADDITIONAL_METADATA>
+<USER_SETTINGS_CHANGE>
+The user changed setting `Model Selection` from Gemini 3.5 Flash (Medium) to Gemini 3.1 Pro (High). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+</USER_SETTINGS_CHANGE>

@@ -28,16 +28,35 @@ export function HeaderBar() {
       <span className="mx-0.5 h-5 w-px bg-border/60" />
 
       {/* Mode selector */}
-      <div className="hidden md:flex items-center gap-0.5 rounded-lg bg-white/[0.03] ring-1 ring-border/50 p-0.5">
-        {(["operator","deep","recovery"] as const).map(m => (
-          <button
-            key={m}
-            onClick={() => setMode(m)}
-            className={`rounded-md px-2 py-1 text-[10.5px] font-medium capitalize transition-colors ${
-              mode === m ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >{m}</button>
-        ))}
+      <div className="hidden md:flex items-center gap-0.5 rounded-lg bg-white/[0.03] ring-1 ring-border/50 p-0.5 relative">
+        {(["operator","deep","recovery"] as const).map(m => {
+          const isActive = mode === m;
+          return (
+            <button
+              key={m}
+              onClick={() => {
+                setMode(m);
+                if (m === "deep") {
+                  setFocusMode(true);
+                } else {
+                  setFocusMode(false);
+                }
+              }}
+              className={`relative rounded-md px-2.5 py-1 text-[10.5px] font-medium capitalize transition-colors ${
+                isActive ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="header-active-mode"
+                  className="absolute inset-0 rounded-md bg-primary/15 ring-1 ring-primary/35"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">{m}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Command bar - center */}

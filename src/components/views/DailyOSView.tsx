@@ -32,9 +32,9 @@ export function DailyOSView() {
         <div className="fog" style={{ top: -120, right: -100, width: 360, height: 360 }} />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Daily OS</div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-primary">Daily OS</div>
             <h2 className="mt-1 font-display text-3xl tracking-tight">{dateLabel}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{done} of {habits.length} habits done today · {pct}%</p>
+            <p className="mt-1 text-sm text-muted-foreground">Discipline Alignment: {pct}% · {done}/{habits.length} routines ticked</p>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[11px] text-muted-foreground">Mood:</span>

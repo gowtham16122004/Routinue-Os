@@ -75,15 +75,18 @@ export function StatsDashboard() {
     };
   }, [data, habits, info.daysInMonth, today]);
 
+  const rankNames = ["Pathfinder", "Centurion", "Elite", "Apex Operator"];
+  const currentRankName = rankNames[Math.min(rankNames.length - 1, stats.level - 1)];
+
   const cards = [
-    { icon: Target, label: "Month", value: stats.completionPct, suffix: "%", accent: "text-primary", glow: "from-primary/15", trend: stats.momentum },
-    { icon: TrendingUp, label: "Today", value: stats.todayPct, suffix: "%", accent: "text-primary/90", glow: "from-primary/10" },
-    { icon: Brain, label: "Learning", value: stats.learningHours, suffix: "h", accent: "text-primary/90", glow: "from-primary/10", decimals: 1 },
-    { icon: Code, label: "Work", value: stats.workHours, suffix: "h", accent: "text-foreground/90", glow: "from-primary/5", decimals: 1 },
-    { icon: Dumbbell, label: "Fitness", value: stats.workoutRun, suffix: "d", accent: "text-foreground/90", glow: "from-primary/5" },
-    { icon: Flame, label: "Streak", value: stats.currentStreak, suffix: "d", accent: "text-amber-300", glow: "from-amber-500/10" },
-    { icon: Trophy, label: "Best", value: stats.bestStreak, suffix: "d", accent: "text-foreground/90", glow: "from-primary/5" },
-    { icon: Sparkles, label: "Score", value: stats.productivityScore, suffix: "", accent: "text-primary", glow: "from-primary/15" },
+    { icon: Target, label: "Focus Integrity", value: stats.completionPct, suffix: "%", accent: "text-primary", glow: "from-primary/15", trend: stats.momentum },
+    { icon: TrendingUp, label: "Discipline Index", value: stats.todayPct, suffix: "%", accent: "text-primary/90", glow: "from-primary/10" },
+    { icon: Brain, label: "AI Learning", value: stats.learningHours, suffix: "h", accent: "text-primary/90", glow: "from-primary/10", decimals: 1 },
+    { icon: Code, label: "Project Code", value: stats.workHours, suffix: "h", accent: "text-foreground/90", glow: "from-primary/5", decimals: 1 },
+    { icon: Dumbbell, label: "Neural Load", value: Math.min(95, 12 + stats.todayDone * 6), suffix: "%", accent: "text-foreground/90", glow: "from-primary/5" },
+    { icon: Flame, label: "Momentum Velocity", value: stats.currentStreak, suffix: "d", accent: "text-amber-300", glow: "from-amber-500/10" },
+    { icon: Trophy, label: "Peak Streak", value: stats.bestStreak, suffix: "d", accent: "text-foreground/90", glow: "from-primary/5" },
+    { icon: Sparkles, label: "Alignment Index", value: stats.productivityScore, suffix: "", accent: "text-primary", glow: "from-primary/15" },
   ];
 
   return (
@@ -93,17 +96,17 @@ export function StatsDashboard() {
           <motion.div key={c.label}
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="glass glass-hover group relative overflow-hidden rounded-2xl p-3.5">
+            className="glass glass-hover group relative overflow-hidden rounded-2xl p-3.5 border border-border/40">
             <div className={cn("pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-gradient-to-br blur-3xl opacity-50 transition-opacity duration-500 group-hover:opacity-90",
               c.glow, "to-transparent")} />
             <div className="relative flex items-center justify-between">
               <div className={cn("grid h-7 w-7 place-items-center rounded-lg bg-white/[0.04] ring-1 ring-white/10", c.accent)}>
                 <c.icon className="h-3.5 w-3.5" />
               </div>
-              <span className="text-[9.5px] font-medium uppercase tracking-[0.14em] text-muted-foreground/80">{c.label}</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground/80">{c.label}</span>
             </div>
             <div className="relative mt-3 flex items-end justify-between gap-2">
-              <div className="font-display text-[26px] font-semibold leading-none tracking-tight">
+              <div className="font-display text-[24px] font-semibold leading-none tracking-tight">
                 <AnimatedCounter value={c.value} suffix={c.suffix} decimals={c.decimals ?? 0} />
               </div>
               {typeof c.trend === "number" && (
@@ -121,33 +124,33 @@ export function StatsDashboard() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-          className="glass glass-hover relative overflow-hidden rounded-2xl p-5">
+          className="glass glass-hover relative overflow-hidden rounded-2xl p-5 border border-border/40">
           <div className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative flex items-center gap-4">
             <CircularProgress value={stats.levelProgress} size={84} stroke={7}>
               <div className="text-center">
-                <div className="font-display text-lg font-bold leading-none neon-text">L{stats.level}</div>
-                <div className="mt-0.5 text-[9px] uppercase tracking-wider text-muted-foreground">level</div>
+                <div className="font-display text-base font-bold leading-none neon-text">L{stats.level}</div>
+                <div className="mt-0.5 text-[8px] uppercase tracking-wider text-muted-foreground">Rank</div>
               </div>
             </CircularProgress>
             <div className="flex-1">
-              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Experience</p>
-              <p className="font-display text-2xl font-semibold tracking-tight">
-                <AnimatedCounter value={stats.xp} /> <span className="text-sm font-normal text-muted-foreground">XP</span>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Operator Rank</p>
+              <p className="font-display text-xl font-bold tracking-tight text-primary">
+                {currentRankName}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {Math.round(500 - (stats.xp % 500))} XP to next level
+                {Math.round(500 - (stats.xp % 500))} XP until next rank
               </p>
             </div>
           </div>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}
-          className="glass glass-hover relative overflow-hidden rounded-2xl p-5">
+          className="glass glass-hover relative overflow-hidden rounded-2xl p-5 border border-border/40">
           <div className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-primary/8 blur-3xl" />
           <div className="relative flex items-start justify-between">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Daily Momentum</p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Momentum Velocity</p>
               <p className="font-display text-2xl font-semibold tracking-tight">
                 <AnimatedCounter value={stats.spark.reduce((a, b) => a + b, 0)} /> <span className="text-sm font-normal text-muted-foreground">ticks</span>
               </p>
@@ -155,7 +158,7 @@ export function StatsDashboard() {
             <span className={cn("flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold",
               stats.momentum >= 0 ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/10 text-rose-300")}>
               {stats.momentum >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-              {Math.abs(stats.momentum)}% wow
+              {Math.abs(stats.momentum)}%
             </span>
           </div>
           <div className="relative mt-4 flex items-end">
@@ -164,7 +167,7 @@ export function StatsDashboard() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
-          className="glass glass-hover relative overflow-hidden rounded-2xl p-5">
+          className="glass glass-hover relative overflow-hidden rounded-2xl p-5 border border-border/40">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-transparent to-primary/[0.02]" />
           <div className="relative flex items-center gap-2">
             <div className="grid h-7 w-7 place-items-center rounded-lg bg-white/[0.04] ring-1 ring-white/10 breathe">
@@ -181,7 +184,7 @@ export function StatsDashboard() {
       </div>
 
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}
-        className="glass relative overflow-hidden rounded-2xl p-5">
+        className="glass relative overflow-hidden rounded-2xl p-5 border border-border/40">
         <div className="pointer-events-none absolute -top-10 right-1/4 h-40 w-40 rounded-full bg-primary/8 blur-3xl" />
         <div className="relative mb-3 flex items-center justify-between">
           <div>
