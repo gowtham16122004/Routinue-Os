@@ -1,8 +1,10 @@
+export type HabitCategory = "wellness" | "learning" | "work" | "fitness" | "leisure";
+
 export interface Habit {
   id: string;
   time: string;
   label: string;
-  category: "wellness" | "learning" | "work" | "fitness" | "leisure";
+  category: HabitCategory;
 }
 
 export const DEFAULT_HABITS: Habit[] = [
@@ -21,7 +23,7 @@ export const DEFAULT_HABITS: Habit[] = [
   { id: "movie", time: "8:30 – 10:00 PM", label: "Movie / Light Learning", category: "leisure" },
 ];
 
-export type CellState = 0 | 1 | 2 | 3; // 0 empty, 1 done, 2 partial, 3 missed
+export type CellState = 0 | 1 | 2 | 3;
 export type Mood = "great" | "ok" | "low" | null;
 
 export interface DayMeta {
@@ -30,19 +32,9 @@ export interface DayMeta {
 }
 
 export interface MonthData {
-  // key: `${habitId}:${day}` -> CellState
   cells: Record<string, CellState>;
-  meta: Record<number, DayMeta>; // by day number
+  meta: Record<number, DayMeta>;
 }
-
-export const WEEK_COLORS = [
-  "from-violet-500/80 to-fuchsia-500/80",
-  "from-cyan-500/80 to-blue-500/80",
-  "from-emerald-500/80 to-teal-500/80",
-  "from-amber-500/80 to-orange-500/80",
-  "from-pink-500/80 to-rose-500/80",
-  "from-indigo-500/80 to-purple-500/80",
-];
 
 export function getMonthInfo(date = new Date()) {
   const year = date.getFullYear();
@@ -55,11 +47,9 @@ export function getMonthInfo(date = new Date()) {
       weekday: d.toLocaleDateString("en-US", { weekday: "short" }),
       weekdayLong: d.toLocaleDateString("en-US", { weekday: "long" }),
       isWeekend: d.getDay() === 0 || d.getDay() === 6,
-      isToday:
-        d.toDateString() === new Date().toDateString(),
+      isToday: d.toDateString() === new Date().toDateString(),
     };
   });
-  // Week groupings - calendar weeks starting Monday
   const weekGroups: { week: number; start: number; end: number }[] = [];
   let currentWeek = 1;
   let weekStart = 1;
@@ -67,7 +57,6 @@ export function getMonthInfo(date = new Date()) {
     const d = new Date(year, month, i + 1);
     const next = new Date(year, month, i + 2);
     const isLastDay = i === days.length - 1;
-    // break on Sunday (end of week) or last day
     if (d.getDay() === 0 || isLastDay) {
       weekGroups.push({ week: currentWeek, start: weekStart, end: i + 1 });
       currentWeek++;
@@ -76,12 +65,9 @@ export function getMonthInfo(date = new Date()) {
     }
   }
   return {
-    year,
-    month,
+    year, month,
     monthName: date.toLocaleDateString("en-US", { month: "long" }),
-    daysInMonth,
-    days,
-    weekGroups,
+    daysInMonth, days, weekGroups,
   };
 }
 
@@ -95,12 +81,28 @@ export function loadMonth(year: number, month: number): MonthData {
     const raw = localStorage.getItem(storageKey(year, month));
     if (!raw) return { cells: {}, meta: {} };
     return JSON.parse(raw);
-  } catch {
-    return { cells: {}, meta: {} };
-  }
+  } catch { return { cells: {}, meta: {} }; }
 }
 
 export function saveMonth(year: number, month: number, data: MonthData) {
   if (typeof window === "undefined") return;
   localStorage.setItem(storageKey(year, month), JSON.stringify(data));
+}
+
+const HABITS_KEY = "routine-os:habits";
+
+export function loadHabits(): Habit[] {
+  if (typeof window === "undefined") return DEFAULT_HABITS;
+  try {
+    const raw = localStorage.getItem(HABITS_KEY);
+    if (!raw) return DEFAULT_HABITS;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length) return parsed;
+    return DEFAULT_HABITS;
+  } catch { return DEFAULT_HABITS; }
+}
+
+export function saveHabits(habits: Habit[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(HABITS_KEY, JSON.stringify(habits));
 }
