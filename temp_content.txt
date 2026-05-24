@@ -1,4 +1,4 @@
-﻿<USER_REQUEST>
+<USER_REQUEST>
 IMPORTANT:
 Keep the current Deep Focus Mode structure and visual identity.
 DO NOT redesign everything again.
