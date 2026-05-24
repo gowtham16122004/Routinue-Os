@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Minus, X, Smile, Meh, Moon, Sparkles } from "lucide-react";
 import {
-  DEFAULT_HABITS,
   getMonthInfo,
-  loadMonth,
-  saveMonth,
   type CellState,
-  type MonthData,
   type Mood,
+  type Habit,
+  type MonthData,
 } from "@/lib/habits";
 import { cn } from "@/lib/utils";
+import { useOS } from "@/lib/os-store";
 
 const STATE_CYCLE: CellState[] = [0, 1, 2, 3];
 
@@ -22,51 +21,34 @@ function CellIcon({ state }: { state: CellState }) {
         <Check className="h-3.5 w-3.5 text-emerald-300" strokeWidth={3} />
       </motion.div>
     );
-  if (state === 2)
-    return <Minus className="h-3 w-3 text-amber-300" strokeWidth={3} />;
+  if (state === 2) return <Minus className="h-3 w-3 text-amber-300" strokeWidth={3} />;
   return <X className="h-3 w-3 text-rose-300" strokeWidth={3} />;
 }
 
-export interface TrackerProps {
-  onProgressChange?: (data: MonthData) => void;
-}
-
-export function HabitTracker({ onProgressChange }: TrackerProps) {
-  const info = useMemo(() => getMonthInfo(), []);
-  const [data, setData] = useState<MonthData>({ cells: {}, meta: {} });
+export function HabitTracker() {
+  const { habits, data, setData } = useOS();
+  const info = getMonthInfo();
   const [hover, setHover] = useState<{ habitId: string; day: number; x: number; y: number } | null>(null);
   const [ripple, setRipple] = useState<{ key: string; id: number } | null>(null);
 
-  useEffect(() => {
-    setData(loadMonth(info.year, info.month));
-  }, [info.year, info.month]);
-
-  useEffect(() => {
-    saveMonth(info.year, info.month, data);
-    onProgressChange?.(data);
-  }, [data, info.year, info.month, onProgressChange]);
+  const update = (next: MonthData) => setData(next);
 
   const toggle = (habitId: string, day: number) => {
     const key = `${habitId}:${day}`;
-    setData((prev) => {
-      const current = prev.cells[key] ?? 0;
-      const next = STATE_CYCLE[(STATE_CYCLE.indexOf(current) + 1) % STATE_CYCLE.length];
-      const cells = { ...prev.cells };
-      if (next === 0) delete cells[key];
-      else cells[key] = next;
-      if (next === 1) setRipple({ key, id: Date.now() });
-      return { ...prev, cells };
-    });
+    const current = data.cells[key] ?? 0;
+    const nextState = STATE_CYCLE[(STATE_CYCLE.indexOf(current) + 1) % STATE_CYCLE.length];
+    const cells = { ...data.cells };
+    if (nextState === 0) delete cells[key];
+    else cells[key] = nextState;
+    if (nextState === 1) setRipple({ key, id: Date.now() });
+    update({ ...data, cells });
   };
 
   const setMood = (day: number, mood: Mood) => {
-    setData((prev) => ({
-      ...prev,
-      meta: { ...prev.meta, [day]: { ...prev.meta[day], mood } },
-    }));
+    update({ ...data, meta: { ...data.meta, [day]: { ...data.meta[day], mood } } });
   };
 
-  const hoveredHabit = hover ? DEFAULT_HABITS.find(h => h.id === hover.habitId) : null;
+  const hoveredHabit = hover ? habits.find(h => h.id === hover.habitId) : null;
   const hoveredDay = hover ? info.days.find(d => d.day === hover.day) : null;
   const hoveredState = hover ? (data.cells[`${hover.habitId}:${hover.day}`] ?? 0) : 0;
   const hoveredMood = hover ? data.meta[hover.day]?.mood : null;
@@ -101,64 +83,37 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
         <table className="w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr>
-              <th className="sticky left-0 z-30 w-[240px] bg-card/95 px-3 py-2 text-left text-[10px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
-                Routine
-              </th>
+              <th className="sticky left-0 z-30 w-[240px] bg-card/95 px-3 py-2 text-left text-[10px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">Routine</th>
               {info.weekGroups.map((w) => (
-                <th
-                  key={w.week}
-                  colSpan={w.end - w.start + 1}
-                  className="border-l border-border/40 bg-white/[0.02] px-2 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground"
-                >
+                <th key={w.week} colSpan={w.end - w.start + 1}
+                  className="border-l border-border/40 bg-white/[0.02] px-2 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                   Week {w.week}
                 </th>
               ))}
             </tr>
             <tr>
-              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur">
-                Day
-              </th>
+              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur">Day</th>
               {info.days.map((d) => (
-                <th
-                  key={`wd-${d.day}`}
-                  className={cn(
-                    "grid-cell w-9 px-0 py-1 text-center text-[10px] font-medium uppercase",
+                <th key={`wd-${d.day}`}
+                  className={cn("grid-cell w-9 px-0 py-1 text-center text-[10px] font-medium uppercase",
                     d.isWeekend ? "text-primary/70" : "text-muted-foreground/80",
-                    d.isToday && "bg-primary/15 text-foreground",
-                  )}
-                >
-                  {d.weekday.charAt(0)}
-                </th>
+                    d.isToday && "bg-primary/15 text-foreground")}>{d.weekday.charAt(0)}</th>
               ))}
             </tr>
             <tr>
-              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur">
-                Date
-              </th>
+              <th className="sticky left-0 z-30 bg-card/95 px-3 py-1 text-left text-[10px] uppercase text-muted-foreground backdrop-blur">Date</th>
               {info.days.map((d) => (
-                <th
-                  key={`dt-${d.day}`}
-                  className={cn(
-                    "grid-cell w-9 px-0 py-1 text-center text-[11px] font-mono font-semibold",
-                    d.isToday
-                      ? "bg-primary text-primary-foreground accent-glow"
-                      : "bg-card/50 text-foreground/80",
-                  )}
-                >
-                  {d.day}
-                </th>
+                <th key={`dt-${d.day}`}
+                  className={cn("grid-cell w-9 px-0 py-1 text-center text-[11px] font-mono font-semibold",
+                    d.isToday ? "bg-primary text-primary-foreground accent-glow" : "bg-card/50 text-foreground/80")}>{d.day}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {DEFAULT_HABITS.map((h, idx) => (
+            {habits.map((h: Habit, idx: number) => (
               <tr key={h.id} className="group">
-                <td
-                  className={cn(
-                    "sticky left-0 z-20 border-t border-border/40 bg-card/95 px-3 py-1.5 backdrop-blur",
-                    idx % 2 === 0 ? "bg-card/95" : "bg-card/80",
-                  )}
-                >
+                <td className={cn("sticky left-0 z-20 border-t border-border/40 px-3 py-1.5 backdrop-blur",
+                  idx % 2 === 0 ? "bg-card/95" : "bg-card/80")}>
                   <div className="flex flex-col">
                     <span className="text-[10px] font-mono text-muted-foreground/80">{h.time}</span>
                     <span className="text-[13px] font-medium leading-tight text-foreground/95">{h.label}</span>
@@ -168,37 +123,30 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
                   const key = `${h.id}:${d.day}`;
                   const state = data.cells[key] ?? 0;
                   return (
-                    <td
-                      key={key}
-                      className={cn(
-                        "grid-cell relative h-9 w-9 cursor-pointer p-0 text-center transition-all duration-300",
+                    <td key={key}
+                      className={cn("grid-cell relative h-9 w-9 cursor-pointer p-0 text-center transition-all duration-300",
                         d.isWeekend && "bg-primary/[0.025]",
                         d.isToday && "bg-primary/[0.08]",
                         state === 1 && "bg-emerald-500/12",
                         state === 2 && "bg-amber-500/12",
                         state === 3 && "bg-rose-500/12",
-                        "hover:bg-primary/20 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_55%,transparent)]",
-                      )}
+                        "hover:bg-primary/20 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_55%,transparent)]")}
                       onClick={() => toggle(h.id, d.day)}
                       onMouseEnter={(e) => {
-                        const r = (e.target as HTMLElement).getBoundingClientRect();
+                        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
                         setHover({ habitId: h.id, day: d.day, x: r.left + r.width/2, y: r.top });
                       }}
-                      onMouseLeave={() => setHover(null)}
-                    >
+                      onMouseLeave={() => setHover(null)}>
                       <div className="relative flex h-full w-full items-center justify-center">
                         <AnimatePresence mode="wait">
                           <CellIcon key={state} state={state} />
                         </AnimatePresence>
                         {ripple?.key === key && (
-                          <motion.span
-                            key={ripple.id}
-                            initial={{ scale: 0, opacity: 0.6 }}
-                            animate={{ scale: 3, opacity: 0 }}
+                          <motion.span key={ripple.id}
+                            initial={{ scale: 0, opacity: 0.6 }} animate={{ scale: 3, opacity: 0 }}
                             transition={{ duration: 0.7, ease: "easeOut" }}
                             onAnimationComplete={() => setRipple(null)}
-                            className="pointer-events-none absolute inset-0 rounded-full bg-primary/40"
-                          />
+                            className="pointer-events-none absolute inset-0 rounded-full bg-primary/40" />
                         )}
                       </div>
                     </td>
@@ -207,22 +155,18 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
               </tr>
             ))}
             <tr>
-              <td className="sticky left-0 z-20 border-t border-border/60 bg-card/95 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
-                Mood
-              </td>
+              <td className="sticky left-0 z-20 border-t border-border/60 bg-card/95 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">Mood</td>
               {info.days.map((d) => {
                 const mood = data.meta[d.day]?.mood ?? null;
                 return (
                   <td key={`m-${d.day}`} className="grid-cell h-8 w-9 p-0">
-                    <button
-                      type="button"
+                    <button type="button"
                       onClick={() => {
                         const next: Mood = mood === "great" ? "ok" : mood === "ok" ? "low" : mood === "low" ? null : "great";
                         setMood(d.day, next);
                       }}
                       className="flex h-full w-full items-center justify-center hover:bg-primary/15"
-                      aria-label={`Mood for day ${d.day}`}
-                    >
+                      aria-label={`Mood for day ${d.day}`}>
                       {mood === "great" && <Smile className="h-3.5 w-3.5 text-emerald-300" />}
                       {mood === "ok" && <Meh className="h-3.5 w-3.5 text-amber-300" />}
                       {mood === "low" && <Moon className="h-3.5 w-3.5 text-indigo-300" />}
@@ -243,14 +187,10 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
             exit={{ opacity: 0, y: 4, scale: 0.96 }}
             transition={{ duration: 0.16 }}
             style={{ position: "fixed", left: hover.x, top: hover.y - 12, transform: "translate(-50%, -100%)" }}
-            className="pointer-events-none z-50 w-[220px] rounded-xl glass-strong p-3 ring-soft"
-          >
+            className="pointer-events-none z-50 w-[220px] rounded-xl glass-strong p-3 ring-soft">
             <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               <span>{hoveredDay.weekdayLong}, day {hoveredDay.day}</span>
-              <span className="flex items-center gap-1">
-                <Sparkles className="h-2.5 w-2.5 text-primary" />
-                AI
-              </span>
+              <span className="flex items-center gap-1"><Sparkles className="h-2.5 w-2.5 text-primary" /> AI</span>
             </div>
             <div className="mt-1.5 text-[13px] font-medium text-foreground">{hoveredHabit.label}</div>
             <div className="text-[10px] font-mono text-muted-foreground">{hoveredHabit.time}</div>
@@ -260,9 +200,7 @@ export function HabitTracker({ onProgressChange }: TrackerProps) {
               <Stat label="Focus" value={hoveredState === 1 ? "High" : hoveredState === 2 ? "Mixed" : "—"} />
               <Stat label="Energy" value={hoveredDay.isWeekend ? "Recovery" : "Active"} />
             </div>
-            <p className="mt-2.5 text-[11px] leading-snug text-muted-foreground">
-              {insightFor(hoveredHabit.id, hoveredState)}
-            </p>
+            <p className="mt-2.5 text-[11px] leading-snug text-muted-foreground">{insightFor(hoveredState)}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -279,7 +217,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function insightFor(habitId: string, state: number): string {
+function insightFor(state: number): string {
   if (state === 0) return "Untouched. Tap to log — small actions compound.";
   if (state === 1) return "Completed. This block correlates with stronger evening focus.";
   if (state === 2) return "Partial credit logged. Still moves the streak forward.";
